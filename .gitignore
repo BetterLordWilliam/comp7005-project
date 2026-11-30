@@ -7,3 +7,10 @@ logs/*
 !logs/scenarios
 !logs/scenarios/*
 
+# DO NOT add the stderr logs
+# these are waaayyy to big
+!logs/thrpt-testing
+!logs/thrpt-testing/*-server-out.log
+!logs/thrpt-testing/*-client-out.log
+!logs/thrpt-testing/*-network.log
+
