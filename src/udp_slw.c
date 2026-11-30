@@ -498,7 +498,7 @@ int slw_process(slw_state_t* state,
             slw_retransmit(state, socka, *sockalen);
         } else {
 #ifdef UDP_DEBUG
-            LWARN("updating timeout duration");
+            INFO("updating timeout duration");
 #endif
             state->timeoutdur = min(
                 (state->timeout - curr_time), 0);
