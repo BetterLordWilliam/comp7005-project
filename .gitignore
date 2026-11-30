@@ -4,3 +4,6 @@ build/*
 logs
 logs/*
 
+!logs/scenarios
+!logs/scenarios/*
+
