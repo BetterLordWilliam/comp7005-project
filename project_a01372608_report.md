@@ -682,11 +682,11 @@ for i in {1..5}; do ./test/thrpt.sh -r 0 -n "$i"; done
 
 | Test No. | ID | Successful Messages | Logs | SRT/sec |
 | :- | :- | :- | :- | :- |
-| 1 | 1796064836 | 53 | [server-out](./logs/thrpt-testing/1796064836-server-out.log), [client-out](./logs/thrpt-testing/1796064836-client-out.log), [network](./logs/thrpt-testing/1796064836-network.log) | 5.3 |
-| 2 | 1796064847 | 52 | [server-out](./logs/thrpt-testing/1796064847-server-out.log), [client-out](./logs/thrpt-testing/1796064847-client-out.log), [network](./logs/thrpt-testing/1796064847-network.log) | 5.2 |
-| 3 | 1796064857 | 52 | [server-out](./logs/thrpt-testing/1796064857-server-out.log), [client-out](./logs/thrpt-testing/1796064857-client-out.log), [network](./logs/thrpt-testing/1796064857-network.log) | 5.2 |
-| 4 | 1796064867 | 59 | [server-out](./logs/thrpt-testing/1796064867-server-out.log), [client-out](./logs/thrpt-testing/1796064867-client-out.log), [network](./logs/thrpt-testing/1796064867-network.log) | 5.9 |
-| 5 | 1796064877 | 48 | [server-out](./logs/thrpt-testing/1796064877-server-out.log), [client-out](./logs/thrpt-testing/1796064877-client-out.log), [network](./logs/thrpt-testing/1796064877-network.log) | 4.8 |
+| 1 | 1796064836 | 53 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064836-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064836-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064836-network.log) | 5.3 |
+| 2 | 1796064847 | 52 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064847-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064847-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064847-network.log) | 5.2 |
+| 3 | 1796064857 | 52 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064857-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064857-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064857-network.log) | 5.2 |
+| 4 | 1796064867 | 59 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064867-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064867-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064867-network.log) | 5.9 |
+| 5 | 1796064877 | 48 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064877-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064877-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064877-network.log) | 4.8 |
 
 Average SRT/sec = `26.4 / 5 = 5.26` = **5.26** SRT/sec
 
@@ -698,11 +698,11 @@ for i in {1..5}; do ./test/thrpt.sh -w 25 -r 0 -n "$i"; done
 
 | Test No. | ID | Successful Messages | Logs | SRT/sec |
 | :- | :- | :- | :- | :- |
-| 1 | 1796064887 | 82 | [server-out](./logs/thrpt-testing/1796064887-server-out.log), [client-out](./logs/thrpt-testing/1796064887-client-out.log), [network](./logs/thrpt-testing/1796064887-network.log) | 8.2 |
-| 2 | 1796064897 | 92 | [server-out](./logs/thrpt-testing/1796064897-server-out.log), [client-out](./logs/thrpt-testing/1796064897-client-out.log), [network](./logs/thrpt-testing/1796064897-network.log) | 9.2 |
-| 3 | 1796064907 | 68 | [server-out](./logs/thrpt-testing/1796064907-server-out.log), [client-out](./logs/thrpt-testing/1796064907-client-out.log), [network](./logs/thrpt-testing/1796064907-network.log) | 6.8 |
-| 4 | 1796064917 | 122 | [server-out](./logs/thrpt-testing/1796064917-server-out.log), [client-out](./logs/thrpt-testing/1796064917-client-out.log), [network](./logs/thrpt-testing/1796064917-network.log) | 12.2 |
-| 5 | 1796064927 | 76 | [server-out](./logs/thrpt-testing/1796064927-server-out.log), [client-out](./logs/thrpt-testing/1796064927-client-out.log), [network](./logs/thrpt-testing/1796064927-network.log) | 7.6 |
+| 1 | 1796064887 | 82 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064887-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064887-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064887-network.log) | 8.2 |
+| 2 | 1796064897 | 92 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064897-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064897-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064897-network.log) | 9.2 |
+| 3 | 1796064907 | 68 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064907-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064907-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064907-network.log) | 6.8 |
+| 4 | 1796064917 | 122 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064917-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064917-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064917-network.log) | 12.2 |
+| 5 | 1796064927 | 76 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064927-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064927-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064927-network.log) | 7.6 |
 
 Average SRT/sec = `44 / 5 = 8.8` = **8.8** SRT/sec
 
