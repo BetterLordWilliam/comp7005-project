@@ -111,6 +111,9 @@ int slw_loop(slw_state_t* state, struct sockaddr* addr, socklen_t addrlen)
         }
 
         // process the sliding windows
+        //      do this for both data event & timeout
+        //      this is OK to do because `slw_process` invokes `recvfrom`
+        //      in a non-blocking way
         int process_result = slw_process(state, (struct sockaddr*)&peer, &peer_length);
         if (!(process_result == SLW_OK)) {
             if (process_result == SLW_EWOULDBLOCK) {
@@ -121,6 +124,10 @@ int slw_loop(slw_state_t* state, struct sockaddr* addr, socklen_t addrlen)
                 return EXIT_FAILURE;
             }
         }
+
+        // move on to polling if timeout was encountered
+        if (poll_result == 0)
+            continue;
 
         // receive data from the client peer
         //      this branch wouldn't exit in the poll timeout case
