@@ -1,6 +1,6 @@
 ---
 title: COMP7005 SLW Protocol
-version: 1
+version: 2
 ---
 
 # COMP7005 SLW Protocol
@@ -269,13 +269,16 @@ int slw_process(slw_state_t* state,
 
 This function is meant to be executed by callers according to their event loop involving the underlying UDP socket. The intention is that the process function executes when `poll` returns, either with or without data to process.
 
-The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `send_s` on the packet & restarts the transmission timer (resets `timeout`).
+The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `send_s` on the packet & restarts the transmission timer (resets `timeout`), this function handles calculating the new timeout time & duration. If the current time is not greater than the send time, then the timeout duration is updated (to a minimum of zero).
 
 ```c
 if (sndwind->base != sndwind->next) {
     time_t curr_time = slw_time_ms();
     if (curr_time >= state->timeout) {
         slw_retransmit(state, socka, *sockalen);
+    } else {
+        state->timeoutdur = min(
+            (state->timeout - curr_time), 0);
     }
 }
 ```
@@ -665,9 +668,11 @@ The network parameters are the same as the combined test from the scenarios.
 ./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.10 --delay 0.50 --corrupt 0.05 --max-delay-ms 500 --seed 7005
 ```
 
-> The `thrpt.sh` testing script use `python3` for the monotime precision it offers over a pure bash script.
+SRT = successful round trip.
 
-> SRT = successful rount trip
+> The screenshots for the throughput tests are in the appendix section "SLW Throughput Comparison Screenshots".
+
+> The `thrpt.sh` testing script use `python3` for the monotime precision it offers over a pure bash script.
 
 ### Window Length of 1
 
@@ -677,14 +682,13 @@ for i in {1..5}; do ./test/thrpt.sh -r 0 -n "$i"; done
 
 | Test No. | ID | Successful Messages | Logs | SRT/sec |
 | :- | :- | :- | :- | :- |
-| 1 | 1795766594 | 49 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766594-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766594-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766594-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766594-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766594-network.log) | 4.9 |
-| 2 | 1795766604 | 52 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766604-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766604-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766604-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766604-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766604-network.log) | 5.2 |
-| 3 | 1795766614 | 45 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766614-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766614-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766614-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766614-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766614-network.log) | 4.5 |
-| 4 | 1795766624 | 58 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766624-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766624-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766624-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766624-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766624-network.log) | 5.8 |
-| 5 | 1795766634 | 52 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766634-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766634-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766634-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766634-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766634-network.log) | 5.2 |
+| 1 | 1796064836 | 53 | [server-out](./logs/thrpt-testing/1796064836-server-out.log), [client-out](./logs/thrpt-testing/1796064836-client-out.log), [network](./logs/thrpt-testing/1796064836-network.log) | 5.3 |
+| 2 | 1796064847 | 52 | [server-out](./logs/thrpt-testing/1796064847-server-out.log), [client-out](./logs/thrpt-testing/1796064847-client-out.log), [network](./logs/thrpt-testing/1796064847-network.log) | 5.2 |
+| 3 | 1796064857 | 52 | [server-out](./logs/thrpt-testing/1796064857-server-out.log), [client-out](./logs/thrpt-testing/1796064857-client-out.log), [network](./logs/thrpt-testing/1796064857-network.log) | 5.2 |
+| 4 | 1796064867 | 59 | [server-out](./logs/thrpt-testing/1796064867-server-out.log), [client-out](./logs/thrpt-testing/1796064867-client-out.log), [network](./logs/thrpt-testing/1796064867-network.log) | 5.9 |
+| 5 | 1796064877 | 48 | [server-out](./logs/thrpt-testing/1796064877-server-out.log), [client-out](./logs/thrpt-testing/1796064877-client-out.log), [network](./logs/thrpt-testing/1796064877-network.log) | 4.8 |
 
-Average SRT/sec = 25.6 / 5 = **5.12 SRT/sec**
-
+Average SRT/sec = `26.4 / 5 = 5.26` = **5.26** SRT/sec
 
 ### Window Length of 25
 
@@ -694,13 +698,13 @@ for i in {1..5}; do ./test/thrpt.sh -w 25 -r 0 -n "$i"; done
 
 | Test No. | ID | Successful Messages | Logs | SRT/sec |
 | :- | :- | :- | :- | :- |
-| 1 | 1795766657 | 92 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766657-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766657-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766657-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766657-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766657-network.log) | 9.2 |
-| 2 | 1795766667 | 101 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766667-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766667-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766667-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766667-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766667-network.log) | 10.1 |
-| 3 | 1795766677 | 94 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766677-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766677-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766677-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766677-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766677-network.log) | 9.4 |
-| 4 | 1795766687 | 115 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766687-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766687-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766687-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766687-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766687-network.log) | 11.5 |
-| 5 | 1795766697 | 114 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766697-server-out.log), [server-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766697-server-err.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766697-client-out.log), [client-err](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766697-client-err.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/1795766697-network.log) | 11.4 |
+| 1 | 1796064887 | 82 | [server-out](./logs/thrpt-testing/1796064887-server-out.log), [client-out](./logs/thrpt-testing/1796064887-client-out.log), [network](./logs/thrpt-testing/1796064887-network.log) | 8.2 |
+| 2 | 1796064897 | 92 | [server-out](./logs/thrpt-testing/1796064897-server-out.log), [client-out](./logs/thrpt-testing/1796064897-client-out.log), [network](./logs/thrpt-testing/1796064897-network.log) | 9.2 |
+| 3 | 1796064907 | 68 | [server-out](./logs/thrpt-testing/1796064907-server-out.log), [client-out](./logs/thrpt-testing/1796064907-client-out.log), [network](./logs/thrpt-testing/1796064907-network.log) | 6.8 |
+| 4 | 1796064917 | 122 | [server-out](./logs/thrpt-testing/1796064917-server-out.log), [client-out](./logs/thrpt-testing/1796064917-client-out.log), [network](./logs/thrpt-testing/1796064917-network.log) | 12.2 |
+| 5 | 1796064927 | 76 | [server-out](./logs/thrpt-testing/1796064927-server-out.log), [client-out](./logs/thrpt-testing/1796064927-client-out.log), [network](./logs/thrpt-testing/1796064927-network.log) | 7.6 |
 
-Average SRT/sec = 51.6 / 5 = **10.32 SRT/sec**
+Average SRT/sec = `44 / 5 = 8.8` = **8.8** SRT/sec
 
 ## Reflection and Novelty
 
@@ -814,3 +818,19 @@ static inline time_t slw_time_ms(void) {
     return slw_nmtime_ms(ts);
 }
 ```
+
+### SLW Throughput Comparison Screenshots
+
+**Window Length 1**
+![1796064836-client-out.png](./screenshots/1796064836-client-out.png)
+![1796064847-client-out.png](./screenshots/1796064847-client-out.png)
+![1796064857-client-out.png](./screenshots/1796064857-client-out.png)
+![1796064867-client-out.png](./screenshots/1796064867-client-out.png)
+![1796064877-client-out.png](./screenshots/1796064877-client-out.png)
+
+**Window Length 25**
+![1796064887-client-out.png](./screenshots/1796064887-client-out.png)
+![1796064897-client-out.png](./screenshots/1796064897-client-out.png)
+![1796064907-client-out.png](./screenshots/1796064907-client-out.png)
+![1796064917-client-out.png](./screenshots/1796064917-client-out.png)
+![1796064927-client-out.png](./screenshots/1796064927-client-out.png)

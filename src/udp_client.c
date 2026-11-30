@@ -178,6 +178,9 @@ int slw_loop(slw_state_t* state, struct sockaddr* addr, socklen_t addrlen) {
         }
 
         // sliding window processing
+        //      do this for both data event & timeout
+        //      this is OK to do because `slw_process` invokes `recvfrom`
+        //      in a non-blocking way
         int process_result = slw_process(state, addr, &addrlen);
         if (process_result != SLW_OK) {
             if (process_result == SLW_EWOULDBLOCK) {
@@ -188,6 +191,10 @@ int slw_loop(slw_state_t* state, struct sockaddr* addr, socklen_t addrlen) {
                 break;
             }
         }
+
+        // move on to polling if timeout was encountered
+        if (ready == 0)
+            continue;
 
 
         /* stdin is independent: send each available line immediately. */
