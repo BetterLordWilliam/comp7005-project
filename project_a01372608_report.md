@@ -269,13 +269,16 @@ int slw_process(slw_state_t* state,
 
 This function is meant to be executed by callers according to their event loop involving the underlying UDP socket. The intention is that the process function executes when `poll` returns, either with or without data to process.
 
-The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `send_s` on the packet & restarts the transmission timer (resets `timeout`).
+The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `send_s` on the packet & restarts the transmission timer (resets `timeout`), this function handles calculating the new timeout time & duration. If the current time is not greater than the send time, then the timeout duration is updated (to a minimum of zero).
 
 ```c
 if (sndwind->base != sndwind->next) {
     time_t curr_time = slw_time_ms();
     if (curr_time >= state->timeout) {
         slw_retransmit(state, socka, *sockalen);
+    } else {
+        state->timeoutdur = min(
+            (state->timeout - curr_time), 0);
     }
 }
 ```
@@ -665,9 +668,11 @@ The network parameters are the same as the combined test from the scenarios.
 ./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.10 --delay 0.50 --corrupt 0.05 --max-delay-ms 500 --seed 7005
 ```
 
-> The `thrpt.sh` testing script use `python3` for the monotime precision it offers over a pure bash script.
+SRT = successful round trip.
 
-> SRT = successful rount trip
+> The screenshots for the throughput tests are in the appendix section "SLW Throughput Comparison Screenshots".
+
+> The `thrpt.sh` testing script use `python3` for the monotime precision it offers over a pure bash script.
 
 ### Window Length of 1
 
@@ -685,12 +690,6 @@ for i in {1..5}; do ./test/thrpt.sh -r 0 -n "$i"; done
 
 Average SRT/sec = `26.4 / 5 = 5.26` = **5.26** SRT/sec
 
-![1796064836-client-out.png](./screenshots/1796064836-client-out.png)
-![1796064847-client-out.png](./screenshots/1796064847-client-out.png)
-![1796064857-client-out.png](./screenshots/1796064857-client-out.png)
-![1796064867-client-out.png](./screenshots/1796064867-client-out.png)
-![1796064877-client-out.png](./screenshots/1796064877-client-out.png)
-
 ### Window Length of 25
 
 ```
@@ -706,12 +705,6 @@ for i in {1..5}; do ./test/thrpt.sh -w 25 -r 0 -n "$i"; done
 | 5 | 1796064927 | 76 | [server-out](./logs/thrpt-testing/1796064927-server-out.log), [client-out](./logs/thrpt-testing/1796064927-client-out.log), [network](./logs/thrpt-testing/1796064927-network.log) | 7.6 |
 
 Average SRT/sec = `44 / 5 = 8.8` = **8.8** SRT/sec
-
-![1796064887-client-out.png](./screenshots/1796064887-client-out.png)
-![1796064897-client-out.png](./screenshots/1796064897-client-out.png)
-![1796064907-client-out.png](./screenshots/1796064907-client-out.png)
-![1796064917-client-out.png](./screenshots/1796064917-client-out.png)
-![1796064927-client-out.png](./screenshots/1796064927-client-out.png)
 
 ## Reflection and Novelty
 
@@ -825,3 +818,19 @@ static inline time_t slw_time_ms(void) {
     return slw_nmtime_ms(ts);
 }
 ```
+
+### SLW Throughput Comparison Screenshots
+
+**Window Length 1**
+![1796064836-client-out.png](./screenshots/1796064836-client-out.png)
+![1796064847-client-out.png](./screenshots/1796064847-client-out.png)
+![1796064857-client-out.png](./screenshots/1796064857-client-out.png)
+![1796064867-client-out.png](./screenshots/1796064867-client-out.png)
+![1796064877-client-out.png](./screenshots/1796064877-client-out.png)
+
+**Window Length 25**
+![1796064887-client-out.png](./screenshots/1796064887-client-out.png)
+![1796064897-client-out.png](./screenshots/1796064897-client-out.png)
+![1796064907-client-out.png](./screenshots/1796064907-client-out.png)
+![1796064917-client-out.png](./screenshots/1796064917-client-out.png)
+![1796064927-client-out.png](./screenshots/1796064927-client-out.png)
