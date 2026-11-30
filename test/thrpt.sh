@@ -31,14 +31,15 @@ while getopts ":w:r:n:h" opt; do
     esac
 done
 
-server_out_log="./logs/$timestamp-server-out.log"
-server_err_log="./logs/$timestamp-server-err.log"
+server_out_log="./logs/thrpt-testing/$timestamp-server-out.log"
+server_err_log="./logs/thrpt-testing/$timestamp-server-err.log"
+server_err_log="/dev/null"
 ./build/udp_server 8080 "$window"   \
     > "$server_out_log"             \
     2> "$server_err_log"            \
     & server_pid=$!
 
-network_log="./logs/$timestamp-network.log"
+network_log="./logs/thrpt-testing/$timestamp-network.log"
 if (( reliable == 1)); then
     printf "reliable network\n"
     ./build/network                                             \
@@ -57,8 +58,9 @@ else
         & network_pid=$!
 fi
 
-client_out_log="./logs/$timestamp-client-out.log"
-client_err_log="./logs/$timestamp-client-err.log"
+client_out_log="./logs/thrpt-testing/$timestamp-client-out.log"
+client_err_log="./logs/thrpt-testing/$timestamp-client-err.log"
+client_err_log="/dev/null"
 CMD="./build/udp_client 127.0.0.1 8081 $window"
 
 printf "starting test $timestamp...\n"
@@ -91,8 +93,10 @@ srt="$(printf "%s\n" "$CMD_OUT" | grep "^echo:" | wc -l)"
 srtsec="$(awk -v sr="$srt" -v dr="$DURATION" 'BEGIN { print sr / dr }')"
 cat <<EOF >&1
 test $timestamp log files:
-| $number | $timestamp | $srt | [server-out]($server_out_log), [server-err]($server_err_log), [client-out]($client_out_log), [client-err]($client_err_log), [network]($network_log) | $srtsec |
+| $number | $timestamp | $srt | [server-out]($server_out_log), [client-out]($client_out_log), [network]($network_log) | $srtsec |
 EOF
+
+# | $number | $timestamp | $srt | [server-out]($server_out_log), [server-err]($server_err_log), [client-out]($client_out_log), [client-err]($client_err_log), [network]($network_log) | $srtsec |
 
 
 
