@@ -487,6 +487,7 @@ int slw_process(slw_state_t* state,
     // if the send window is not empty
     // & the current time has exceeded the timeout
     //      trigger retransmission
+    // otherwise if the window is not empty, we need to update the timeout
     if (sndwind->base != sndwind->next) {
         time_t curr_time = slw_time_ms();
         if (curr_time >= state->timeout) {
@@ -495,6 +496,12 @@ int slw_process(slw_state_t* state,
                 curr_time, state->timeout);
 #endif
             slw_retransmit(state, socka, *sockalen);
+        } else {
+#ifdef UDP_DEBUG
+            INFO("updating timeout duration");
+#endif
+            state->timeoutdur = min(
+                (state->timeout - curr_time), 0);
         }
     }
 
