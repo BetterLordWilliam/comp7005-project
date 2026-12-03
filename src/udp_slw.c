@@ -72,6 +72,7 @@ static inline time_t slw_calc_timeout(slw_state_t* state) {
     state->timeoutdur = ntimeoutdur;
 
     // time_t ntimeout = slw_time_ms() + state->timeoutdur;
+    // calculate timeout from the oldest unacked packet
     time_t ntimeout = state->senttime + state->timeoutdur;
     state->timeout = ntimeout;
     return ntimeout;
@@ -236,7 +237,7 @@ int slw_init(slw_state_t* state, int fd, int window_length, int timeoutdur)
     state->rcvwind.packets = (slw_packet_t*)calloc(
         state->rcvwind.slots, sizeof(slw_packet_t)
     );
-    state->rcvwind.timeout = (time_t*)calloc(
+    state->rcvwind.senttime = (time_t*)calloc(
         state->rcvwind.slots, sizeof(time_t)
     );
     state->sndwind.slot_filled = (int*)calloc(
@@ -245,13 +246,13 @@ int slw_init(slw_state_t* state, int fd, int window_length, int timeoutdur)
     state->sndwind.packets = (slw_packet_t*)calloc(
         state->sndwind.slots, sizeof(slw_packet_t)
     );
-    state->sndwind.timeout = (time_t*) calloc(
+    state->sndwind.senttime = (time_t*) calloc(
         state->sndwind.slots, sizeof(time_t)
     );
 
     if (state->sndwind.slot_filled == NULL || state->sndwind.packets == NULL
             || state->rcvwind.slot_filled == NULL || state->rcvwind.packets == NULL
-            || state->sndwind.timeout == NULL || state->rcvwind.timeout == NULL) {
+            || state->sndwind.senttime == NULL || state->rcvwind.senttime == NULL) {
 #ifdef UDP_DEBUG
         LERROR("error allocating memory for sliding windows");
 #endif
@@ -266,10 +267,10 @@ void slw_free(slw_state_t* state) {
     if (state) {
         free(state->rcvwind.slot_filled);
         free(state->rcvwind.packets);
-        free(state->rcvwind.timeout);
+        free(state->rcvwind.senttime);
         free(state->sndwind.slot_filled);
         free(state->sndwind.packets);
-        free(state->sndwind.timeout);
+        free(state->sndwind.senttime);
     }
 }
 
@@ -307,13 +308,14 @@ static int slw_retransmit(
 #endif
                 return SLW_ERROR;
             }
-            state->sndwind.timeout[curr] = slw_time_ms();
-            // update oldest unacked timeout
+            state->sndwind.senttime[curr] = slw_time_ms();
+            // update oldest unacked timeout w/ capped exponential backoff
             if (curr == win->base) {
                 // state->senttime = slw_time_ms();
-                state->senttime = state->sndwind.timeout[curr];
                 // slw_calc_timeout(state);
-                state->timeoutdur = 2 * state->timeoutdur;
+                state->senttime = state->sndwind.senttime[curr];
+                state->timeoutdur = min(2 * state->timeoutdur,
+                    SLW_MAX_TIMEOUT_MS);
                 state->timeout = state->senttime + state->timeoutdur;
             }
         }
@@ -397,7 +399,7 @@ ssize_t slw_send(slw_state_t* state, const char* buf, size_t bufsize,
         if (rcvwind->ack > 0)
             pkt->flags |= SLW_F_ACK;
         sndwind->slot_filled[sndwind->next] = 1;
-        sndwind->timeout[sndwind->next] = slw_time_ms();
+        sndwind->senttime[sndwind->next] = slw_time_ms();
 
         // advance the next pointer
         int curr = sndwind->next;
@@ -406,7 +408,7 @@ ssize_t slw_send(slw_state_t* state, const char* buf, size_t bufsize,
         // if first unacked packet calculate the timeout
         if (curr == sndwind->base) {
             // state->senttime = slw_time_ms();
-            state->senttime = sndwind->timeout[curr];
+            state->senttime = sndwind->senttime[curr];
             slw_calc_timeout(state);
         }
 
@@ -558,11 +560,11 @@ int slw_process(slw_state_t* state,
         slw_update_rtt(state);
         while (sndwind->base != pkt.ack) {
             sndwind->slot_filled[sndwind->base] = 0;
-            sndwind->timeout[sndwind->base] = 0;
+            sndwind->senttime[sndwind->base] = 0;
             sndwind->base = slw_advance(sndwind->base, sndwind);
         }
         if (sndwind->base != sndwind->next) {
-            state->senttime = sndwind->timeout[sndwind->base];
+            state->senttime = sndwind->senttime[sndwind->base];
             slw_calc_timeout(state);
         }
         if (pkt.length == 0) {
@@ -613,7 +615,8 @@ ok_return:
     // if the send window is not empty
     // & the current time has exceeded the timeout
     //      trigger retransmission
-    // otherwise if the window is not empty, we need to update the timeout
+    // otherwise if the window is empty
+    //      set the timeout duration to -1 (infinite)
     if (sndwind->base != sndwind->next) {
         time_t curr_time = slw_time_ms();
         if (curr_time >= state->timeout) {
@@ -629,6 +632,8 @@ ok_return:
             state->timeoutdur = max(
                 (state->timeout - curr_time), SLW_MIN_TIMEOUT_MS);
         }
+    } else {
+        state->timeoutdur = -1;
     }
 
 #ifdef UDP_DEBUG

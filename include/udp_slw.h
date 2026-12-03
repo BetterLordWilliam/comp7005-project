@@ -35,6 +35,7 @@ Useful Resources
 #define SLW_MAX_SLOTS       (256)
 #define SLW_MAX_WIND_LEN    ((SLW_MAX_SLOTS/2) - 1)
 #define SLW_MIN_TIMEOUT_MS  (50)
+#define SLW_MAX_TIMEOUT_MS  (4000)
 
 typedef enum slw_error_code {
     SLW_OK = 0,
@@ -59,8 +60,8 @@ typedef struct slw_packet {
 
 typedef struct slw_window {
     slw_packet_t* packets;
-    int* slot_filled;
-    time_t* timeout;
+    int* slot_filled;       /* indicates packet @ matching index present */
+    time_t* senttime;       /* senttime for packet at matching index */
     int slots;
     int length;
     int base;
