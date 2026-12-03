@@ -206,15 +206,17 @@ static void slw_init_packet(
 }
 
 
-int slw_init(slw_state_t* state, int fd, int window_length, int timeoutdur)
+int slw_init(slw_state_t* state, int fd, int window_length, int irtt)
 {
     state->fd           = fd;
     state->slots        = SLW_MAX_SLOTS;
 
-    state->timeoutdur   = timeoutdur;
+    // state->timeoutdur   = timeoutdur;
+    state->timeoutdur   = -1;
     state->timeout      = 0;
     state->senttime     = 0;
-    state->rtt = state->rttv = state->srtt = 0;
+    state->rtt = irtt;
+    state->rttv = state->srtt = 0; // serves as first RTT estimate
 
     state->rcvwind = (slw_window_t){
         .slots  = state->slots,
@@ -274,7 +276,7 @@ void slw_free(slw_state_t* state) {
     }
 }
 
-int slw_window_empty(slw_window_t* wind) {
+static int slw_window_empty(slw_window_t* wind) {
     // a window is empty if the base pointer equals the next pointer
     if (wind->base == wind->next) 
         return 1;
@@ -603,11 +605,11 @@ int slw_process(slw_state_t* state,
 #ifdef UDP_DEBUG
             LINFO("packet id is invalid");
 #endif
+            //slw_transmit_ack(state, rcvwind->next, socka, sockalen);
             if (slw_window_empty(sndwind))
                 slw_transmit_ack(state, rcvwind->next, socka, sockalen);
             else
                 rcvwind->ack = rcvwind->next;
-            // ACK
         }
         // the packets ID is not valid, drop it
         //      dont do anything special for now
@@ -640,11 +642,11 @@ ok_return:
     }
 
 #ifdef UDP_DEBUG
-    LINFO("\nprocess end %ld %ld %d\n\tsend window state\n\t\t"    \
+    LINFO("\nprocess end (%ld %ld %d %ld)\n\tsend window state\n\t\t"    \
         "{ base: %d, next %d, ack: %d }\n\t"            \
         "receive window state\n\t\t"                    \
         "{ base: %d, next %d, ack: %d }",
-        state->senttime, state->timeout, state->timeoutdur,
+        state->senttime, state->timeout, state->timeoutdur, state->rtt,
         sndwind->base, sndwind->next, sndwind->ack,
         rcvwind->base, rcvwind->next, rcvwind->ack);
 #endif

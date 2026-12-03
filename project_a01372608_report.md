@@ -1,6 +1,6 @@
 ---
 title: COMP7005 SLW Protocol
-version: 2
+version: 3
 ---
 
 # COMP7005 SLW Protocol
@@ -122,6 +122,7 @@ typedef struct slw_state {
 typedef struct slw_window {
     slw_packet_t* packets;
     int* slot_filled;
+    time_t* senttime;
     int slots;
     int length;
     int base;
@@ -135,12 +136,17 @@ typedef struct slw_window {
 Practically, a calling application using SLW on top of UDP initializes a `slw_state_t` type, which holds references to the SLW send and receive windows and the state network (RTT time). The size of the send window is specifiable, up until the maximum allowable window size, which is 1 less than half the ID space, or 127 packets. The size of the receive window is always fixed at 1, this is because the SLW protocol adheres to go-back-N & therefore does not buffer packets that are received in advanced of the next expected packet.
 
 ```c
-int slw_init(slw_state_t* state, int fd, int window_length, int timeoutdur)
+int slw_init(slw_state_t* state, int fd, int window_length, int irtt)
 {
     state->fd           = fd;
     state->slots        = SLW_MAX_SLOTS;
 
-    /* timer initialization */
+    // state->timeoutdur   = timeoutdur;
+    state->timeoutdur   = -1;
+    state->timeout      = 0;
+    state->senttime     = 0;
+    state->rtt = irtt;
+    state->rttv = state->srtt = 0; // serves as first RTT estimate
 
     state->rcvwind = (slw_window_t){
         .slots  = state->slots,
@@ -187,17 +193,29 @@ Then, the number of packets are calculated, this is for the case that the user t
 To facilitate the piggy-backing of ACKs, there is an `ack` variable on each window, if this is greater than zero (which is the initial value) for the receive window, this value is written to the packet & the ACK flag is set. For user packets, the DAT flag is set as well.
 
 ```c
-int curr = sndwind->next;
-sndwind->next = candidate_next;
+uint16_t chunk_len = (uint16_t)(((bufsize - offset) < SLW_MAX_PAYLOAD)
+    ? bufsize - offset : SLW_MAX_PAYLOAD);
+slw_packet_t* pkt = &sndwind->packets[sndwind->next];
+slw_init_packet(pkt,
+    (uint8_t)sndwind->next,
+    (uint8_t)rcvwind->ack,
+    0,
+    buf + offset,
+    chunk_len); // if the remaining number of user bytes < max payload
 
-if (curr == sndwind->base) {
-    state->senttime = slw_time_ms();
-    slw_calc_timeout(state);
-}
 pkt->flags |= SLW_F_DAT;
 if (rcvwind->ack > 0)
     pkt->flags |= SLW_F_ACK;
 sndwind->slot_filled[sndwind->next] = 1;
+sndwind->senttime[sndwind->next] = slw_time_ms();
+
+int curr = sndwind->next;
+sndwind->next = candidate_next;
+
+if (curr == sndwind->base) {
+    state->senttime = sndwind->senttime[curr];
+    slw_calc_timeout(state);
+}
 ```
 
 Once the protocols accounting is complete, the packet is translated (byte-reordered) to a network segment buffer which is passed to the function `sendto_s`, a wrapper that just handles the error return `EINTR`, transmitting the packet over the wire. 
@@ -229,7 +247,7 @@ ssize_t slw_recv(slw_state_t* state, char* buf, size_t bufSize);
 
 The purpose of the `slw_recv` primitive is to read received packets into a users buffer. Perhaps unintuitive to the name, this function does not actually invoke `recvfrom` (`recvfrom_s` wrapper, really), rather it is solely responsible to check the receive window for packets.
 
-If there are no packets to receive, the method returns `SLW_EWOULDBLOCK`, this is checked by making use of the `slot_filled` array of the receive window, which is a companion "boolean" array of the `packets` array indicating whether at that index a packet has been populated.
+If there are no packets to receive, the function returns `SLW_EWOULDBLOCK`, this is checked by making use of the `slot_filled` array of the receive window, which is a companion "boolean" array of the `packets` array indicating whether at that index a packet has been populated.
 
 ```c
 if (!rcvwind->slot_filled[rcvwind->base]) {
@@ -268,25 +286,15 @@ int slw_process(slw_state_t* state,
 
 This function is meant to be executed by callers according to their event loop involving the underlying UDP socket. The intention is that the process function executes when `poll` returns, either with or without data to process.
 
-The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `sendto_s` on the packet & restarts the transmission timer (resets `timeout`), this function handles calculating the new timeout time & duration. If the current time is not greater than the send time, then the timeout duration is updated (to a minimum of zero).
 
-```c
-if (sndwind->base != sndwind->next) {
-    time_t curr_time = slw_time_ms();
-    if (curr_time >= state->timeout) {
-        slw_retransmit(state, socka, *sockalen);
-    } else {
-        state->timeoutdur = min(
-            (state->timeout - curr_time), 0);
-    }
-}
-```
+First `slw_process` attempts to read a packet from the socket using `recvfrom_s` (which handles the `EINTR` return), it does so in a non-blocking fashion so as to immediately return from `slw_process` if `EWOULDBLOCK` or `EAGAIN` is returned, with `slw_process` returning the `SLW_EWOULDBLOCK` error code. Other errors result in `SLW_ERROR`. Finally, if the number of bytes returned by `recvfrom_s` is less than the size of the SLW header, the packet is dropped (it cannot possibly be valid).
 
-Next `slw_process` attempts to read a packet from the socket using `recvfrom_s` (which handles the `EINTR` return), it does so in a non-blocking fashion so as to immediately return from `slw_process` if `EWOULDBLOCK` or `EAGAIN` is returned, with `slw_process` returning the `SLW_EWOULDBLOCK` error code. Other errors result in `SLW_ERROR`. Finally, if the number of bytes returned by `recvfrom_s` is less than the size of the SLW header, the packet is dropped (it cannot possibly be valid).
 
 After the packet as been read from the kernel into the `raw_buf`, it is parsed into a the `slw_packet_t` type via `slw_read_packet`, which triggers checksum recalculation & compares the re-calculated checksum against the one parsed from the network segment. If packet parsing fails (checksum, or packet size is invalid), the packet is dropped.
 
-Then ACK handling occurs. `slw_process` determines whether the packet is a valid ACK packet by checking the flags field of the packet & calculating if the ACK number of the packet is within the send window (using the serial arithmetic comparison functions `slw_seq_less` & `slw_seq_greater`), if so there are a number of operations to complete for SLW: The current time is now representative of an rtt, so the round trip variance (`rttv`) and smoothed (`srtt`) error values are recalculated to determine a new expected delay value via `slw_update_rtt`; the send window needs to accordingly be updated, to do so the function iterates from the base index to (not including) the ACK, setting the `slot_filled` value to 0 & advancing the base index (at the end of this if the base index does not equal the next index, there are still packets in flight so a new timeout is calculated).
+
+
+Then ACK handling occurs. `slw_process` determines whether the packet is a valid ACK packet by checking the flags field of the packet & calculating if the ACK number of the packet is within the send window (using the serial arithmetic comparison functions `slw_seq_less` & `slw_seq_greater`), if so there are a number of operations to complete for SLW: The current time is now representative of an rtt, so the round trip variance (`rttv`) and smoothed (`srtt`) error values are recalculated to determine a new expected delay value via `slw_update_rtt`; the send window needs to accordingly be updated, to do so the function iterates from the base index to (not including) the ACK, setting the `slot_filled` value to 0 & advancing the base index (at the end of this if the base index does not equal the next index, there are still packets in flight, so a new timeout is calculated using the new oldest unacked packet's senttime).
 
 ```c
 int ack_not_in_window = (!(pkt.flags & SLW_F_ACK)) || (
@@ -296,19 +304,21 @@ int ack_not_in_window = (!(pkt.flags & SLW_F_ACK)) || (
 ) || (sndwind->next == sndwind->base);
 int ack_in_window = !ack_not_in_window;
 if (ack_in_window) {
-    // update the round trip time
     slw_update_rtt(state);
     while (sndwind->base != pkt.ack) {
         sndwind->slot_filled[sndwind->base] = 0;
+        sndwind->senttime[sndwind->base] = 0;
         sndwind->base = slw_advance(sndwind->base, sndwind);
     }
     if (sndwind->base != sndwind->next) {
+        state->senttime = sndwind->senttime[sndwind->base];
         slw_calc_timeout(state);
     }
     if (pkt.length == 0) {
         goto ok_return;
     }
 }
+
 ```
 
 Second there is the handling of the rest of the packet. The packet flags are checked to determine if the packet is a one containing data & if it is the expected next packet (meaning its id matches the next index of the receive window), & if so the packet is written to the next index of the receive window, with the receive window updating its ACK tracker accordingly & the receive windows next index is advanced. If the packet id is not the expected packet ID, then the `slw_transmit_ack` helper is invoked to transmit a pure ACK packet with the current next index of the receive window, with the purpose of informing the peer of the current expected packet, & then out of order packet is dropped.
@@ -321,8 +331,27 @@ if ((pkt.flags & SLW_F_DAT)) {
         rcvwind->next = slw_advance(rcvwind->next, rcvwind);
         rcvwind->ack = rcvwind->next; // the next packet ID, go back N
     } else if (slw_seq_less(pkt.id, rcvwind->next)){
-        slw_transmit_ack(state, rcvwind->next, socka, sockalen);
+        if (slw_window_empty(sndwind))
+            slw_transmit_ack(state, rcvwind->next, socka, sockalen);
+        else
+            rcvwind->ack = rcvwind->next;
     }
+}
+```
+
+The last thing that `slw_process` does before returning the functions status code is to determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `sendto_s` on the packet & restarts the transmission timer (resets `timeout`), this function handles calculating the new timeout time & performing an exponential backoff on the duration (to a bound defined by `SLW_MAX_TIMEOUT_MS`). If the current time is not greater than the send time, then the timeout duration is updated (to a minimum defined by `SLW_MIN_TIMEOUT_MS`).
+
+```c
+if (sndwind->base != sndwind->next) {
+    time_t curr_time = slw_time_ms();
+    if (curr_time >= state->timeout) {
+        slw_retransmit(state, socka, *sockalen);
+    } else {
+        state->timeoutdur = max(
+            (state->timeout - curr_time), SLW_MIN_TIMEOUT_MS);
+    }
+} else {
+    state->timeoutdur = -1;
 }
 ```
 
@@ -378,11 +407,41 @@ int main(int argc, char** argv)
 }
 ```
 
-The server enters it's event loop by invoking the `slw_loop` function, which begins polling on the `pollfd` object initialized for the socket's file descriptor using the `poll_s` wrapper (again handling `EINTR` returns). The timeout is set to -1 if the send window is empty (there's nothing outgoing, this peer is just waiting for traffic), otherwise some transmission is in progress & so the timeout is the current value of the state's `timeoutdur`.
+The server enters it's event loop by invoking the `slw_loop` function, which begins polling on the `pollfd` object initialized for the socket's file descriptor using the `poll_s` wrapper (again handling `EINTR` returns). The timeout is set to -1 if the send window is empty (there's nothing outgoing, this peer is just waiting for traffic), otherwise some transmission is in progress & so the timeout is the current value of the state's `timeoutdur` (this is handled by `slw_process` internally).
 
 If a timeout occurs (`poll_s` returns zero), then no reply was received from the peer. `slw_process` should be invoked to handle this situation, this function will handle retransmission.
 
-If there is data from the peer, `slw_process` is first invoked in order to deal with ACK's and updating the server's send window as well as to append the packet to the server's receive window (if there is in fact data to append). Then `slw_recv` is to be invoked, which will write received packet data to the server's buffer & update the server's receive window. The existing server's application logic executes (echoing the data in the server's buffer to STDOUT) & then `slw_send` is invoked with the server's buffer (transmitting the same data back to the peer), appending the packet to the server's send window.
+If there is data from the peer, `slw_process` is first invoked in order to deal with ACK's and updating the server's send window as well as to append the packet to the server's receive window (if there is in fact data to append).
+
+```c
+for (;;) {
+    pfd.revents = 0;
+
+    char buffer[BUFFER_SIZE];
+
+    int poll_result = poll_s(&pfd, 1, state->timeoutdur);
+    if (poll_result == -1) {
+        return EXIT_FAILURE;
+    }
+
+    int process_result = slw_process(state, (struct sockaddr*)&peer, &peer_length);
+    if (!(process_result == SLW_OK)) {
+        if (process_result == SLW_EWOULDBLOCK) {
+            // nothing to do, but this block is used for debug output
+        } else if (process_result == SLW_ERROR) {
+            return EXIT_FAILURE;
+        }
+    }
+    if (poll_result == 0)
+        continue;
+
+    // SLW recv & application logic
+
+}
+```
+
+Finally, `slw_recv` is invoked, which will write received packet data to the server's buffer & update the server's receive window. The existing server's application logic executes (echoing the data in the server's buffer to STDOUT) & then `slw_send` is invoked with the server's buffer (transmitting the same data back to the peer), appending the packet to the server's send window.
+
 
 ```mermaid
 stateDiagram
@@ -439,9 +498,32 @@ int main(int argc, char** argv)
 }
 ```
 
-The client's event loop polls on both the socket FD and the STDIN FD, again with an infinite wait time (-1) if the SLW's send window is empty. If a timeout occurs, data is in transmission but no reply was received (and STDIN also has no new data to read in), but `slw_process` still needs to be invoked to determine if retransmission must be done for current in flight packets.
+The client's event loop polls on both the socket FD and the STDIN FD, again with an infinite wait time (-1) if the SLW's send window is empty. If a timeout occurs, data is in transmission but no reply was received (and STDIN also has no new data to read in), but `slw_process` still needs to be invoked to determine if retransmission must be done for current in flight packets (again, this process is managed inside of `slw_process`).
 
 If the STDIN fd returns data (`POLLIN` or `POLLHUP`), STDIN is read into the clients buffer, & `slw_send` is invoked to transmit the contents of STDIN to the server. If the send window is full, the client's STDIN is not transmitted & the client prints a message stating "cannot send new messages at this time.".
+
+```c
+char buffer[BUFFER_SIZE];
+for (;;) {
+    watched[0].revents = 0;
+    watched[1].revents = 0;
+
+    int ready = poll_s(watched, 2, state->timeoutdur);
+    if (ready == -1) {
+        return EXIT_FAILURE;
+    }
+
+    int process_result = slw_process(state, addr, &addrlen);
+    if (process_result != SLW_OK) {
+        if (process_result == SLW_EWOULDBLOCK) {
+        } else if (process_result == SLW_ERROR) {
+            break;
+        }
+    }
+
+    if (ready == 0)
+        continue;
+```
 
 If the socket fd returns data (`POLLIN`), then `slw_recv` is invoked to read the data into the clients buffer & echoed to `STDOUT`. In the case that `SLW_EWOULDBLOCK` is returned, the client simply moves on (there was no data to read, this will be the case if a pure ACK was transmitted). 
 
@@ -456,7 +538,7 @@ stateDiagram
     slw_send --> waiting: `poll` only returned for socket fd
 ```
 
-> If `SLW_EBUFSIZE` is returned, the client does nothing (which is not a good solution because this will lead to unnecessary retransmission for a failed message).
+> If `SLW_EBUFSIZE` is returned, the client does nothing, but it should probably grow its buffer & re-invoke the function.
 
 
 ## Testing Scenarios
@@ -712,10 +794,10 @@ There are a few extensions to this project that I have considered, only one is a
 ### Potential for Better Abstraction
 - I want to create a version of `poll`, `slw_poll`, which will call `slw_process` on behalf of the calling application, returning poll errors / events such that the calling application is able to interface as with standard `poll`.
     - The calling application would have `slw_send` / `slw_recv`, with `slw_poll` replacing a public `slw_process`
-    - `slw_poll` would invoke `poll` as per the calling applications inputs, handling the SLW protocol specific logic that exists on top of poll, which would mean that calling application's would not need to worry about checking send window emptiness to determine whether to poll infinitely or to poll as per the transmission timeout.
+    - `slw_poll` would invoke `poll` as per the calling applications inputs, handling the SLW protocol specific logic that exists on top of poll, ~~which would mean that calling application's would not need to worry about checking send window emptiness to determine whether to poll infinitely or to poll as per the transmission timeout~~ (I have since ammended `slw_process` to deal with this directly)
     - calling applications would not have to worry about calling `slw_process` on either `poll` timeout or data returned events for the socket.
     - There would need to be a contract about the order of the pollfds that `slw_poll` accepts, or `slw_poll` would copy the user supplied pollfds & place the `slw_state_t` first in the array so it knows which fd is the socket fd.
-    - `slw_window_empty` would no longer need to be a public library function.
+    ~~- `slw_window_empty` would no longer need to be a public library function.~~
     - pretty much all the SLW protocol implementation details could be abstracted from the calling application which would be almost perfect.
 
 ### Connections
@@ -751,7 +833,7 @@ static inline int slw_seq_greater(uint8_t a, uint8_t b) {
 
 ### SLW Checksum Calculation
 
-SLW uses a very simple checksum, it sums all the bytes of the header & the payload, excluding the checksum bytes themselves. This is not a particularly strong checksum method, but that wasn't mentioned as a requirement, it works because of the simplicity of the application's on top of the SLW in this assignment.
+SLW uses a very simple checksum, it sums all the bytes of the header & the payload, excluding the checksum bytes themselves. This is not a particularly strong checksum function, but that wasn't mentioned as a requirement, it works because of the simplicity of the application's on top of the SLW in this assignment.
 
 ```c
 static uint16_t slw_compute_checksum(
@@ -796,7 +878,7 @@ static inline time_t slw_calc_timeout(slw_state_t* state) {
     state->rttv = nrttv;
     state->timeoutdur = ntimeoutdur;
 
-    time_t ntimeout = slw_time_ms() + state->timeoutdur;
+    time_t ntimeout = state->senttime + state->timeoutdur;
     state->timeout = ntimeout;
     return ntimeout;
 }
