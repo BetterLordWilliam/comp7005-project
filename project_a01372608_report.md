@@ -876,15 +876,27 @@ static inline time_t slw_time_ms(void) {
 ### SLW Throughput Comparison Screenshots
 
 **Window Length 1**
-![1796064836-client-out.png](./screenshots/1796064836-client-out.png)
-![1796064847-client-out.png](./screenshots/1796064847-client-out.png)
-![1796064857-client-out.png](./screenshots/1796064857-client-out.png)
-![1796064867-client-out.png](./screenshots/1796064867-client-out.png)
-![1796064877-client-out.png](./screenshots/1796064877-client-out.png)
+<!-- ![](./screenshots/1796064836-client-out.png)
+![](./screenshots/1796064847-client-out.png)
+![](./screenshots/1796064857-client-out.png)
+![](./screenshots/1796064867-client-out.png)
+![](./screenshots/1796064877-client-out.png) -->
+![](./screenshots/1796327850-client-out.log.png)
+![](./screenshots/1796327860-client-out.log.png)
+![](./screenshots/1796327820-client-out.log.png)
+![](./screenshots/1796327830-client-out.log.png)
+![](./screenshots/1796327840-client-out.log.png)
 
 **Window Length 25**
-![1796064887-client-out.png](./screenshots/1796064887-client-out.png)
-![1796064897-client-out.png](./screenshots/1796064897-client-out.png)
-![1796064907-client-out.png](./screenshots/1796064907-client-out.png)
-![1796064917-client-out.png](./screenshots/1796064917-client-out.png)
-![1796064927-client-out.png](./screenshots/1796064927-client-out.png)
+<!-- ![](./screenshots/1796064887-client-out.png)
+![](./screenshots/1796064897-client-out.png)
+![](./screenshots/1796064907-client-out.png)
+![](./screenshots/1796064917-client-out.png)
+![](./screenshots/1796064927-client-out.png) -->
+
+![](./screenshots/1796327910-client-out.log.png)
+![](./screenshots/1796327870-client-out.log.png)
+![](./screenshots/1796327880-client-out.log.png)
+![](./screenshots/1796327890-client-out.log.png)
+![](./screenshots/1796327900-client-out.log.png)
+
