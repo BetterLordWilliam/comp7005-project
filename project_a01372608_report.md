@@ -569,22 +569,24 @@ network:
 server:
 
 ```
-./build/udp_server 8080 2> ./logs/server-perfect.log
+./build/udp_server 8080 25 2> /dev/null | tee ./logs/scenarios/server-perfect.log
 ```
 
 client:
 
 ```
-./build/udp_client 127.0.0.1 8081 2> ./logs/client-perfect.log
+./build/udp_client 127.0.0.1 8081 25 2> /dev/null | tee ./logs/scenarios/client-perfect.log
 ```
 
 network:
 
 ```
-./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0 --delay 0 --corrupt 0 --max-delay-ms 0 --seed 7005
+./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0 --delay 0 --corrupt 0 --max-delay-ms 0 --seed 7005 | tee ./logs/scenarios/network-perfect.log
 ```
 
+<!--
 ![perfect initial](./screenshots/perfect-i.png)
+-->
 
 results:
 
@@ -596,22 +598,23 @@ results:
 server:
 
 ```
-./build/udp_server 8080 2> ./logs/server-delay-order.log
+./build/udp_server 8080 25 2> /dev/null | tee ./logs/scenarios/server-delay-order.log
 ```
 
 client:
 
 ```
-./build/udp_client 127.0.0.1 8081 2> ./logs/client-delay-order.log
+./build/udp_client 127.0.0.1 8081 25 2> /dev/null | tee ./logs/scenarios/client-delay-order.log
 ```
 
 network:
 
 ```
-./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0 --delay 1 --corrupt 0 --max-delay-ms 1000 --seed 7005
+./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0 --delay 1 --corrupt 0 --max-delay-ms 1000 --seed 7005 | tee ./logs/scenarios/network-delay-order.log
 ```
-
+<!--
 ![delay-order initial](./screenshots/delay-order-i.png)
+-->
 
 results:
 
@@ -623,22 +626,24 @@ results:
 server:
 
 ```
-./build/udp_server 8080 2> ./logs/server-loss.log
+./build/udp_server 8080 25 2> /dev/null | tee ./logs/scenarios/server-loss.log
 ```
 
 client:
 
 ```
-./build/udp_client 127.0.0.1 8081 2> ./logs/client-loss.log
+./build/udp_client 127.0.0.1 8081 25 2> /dev/null | tee ./logs/scenarios/client-loss.log
 ```
 
 network:
 
 ```
-./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.50 --delay 0.10 --corrupt 0 --max-delay-ms 300 --seed 7005
+./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.50 --delay 0.10 --corrupt 0 --max-delay-ms 300 --seed 7005 | tee ./logs/scenarios/network-loss.log
 ```
 
+<!--
 ![loss initial](./screenshots/loss-i.png)
+-->
 
 results:
 
@@ -649,22 +654,24 @@ results:
 server:
 
 ```
-./build/udp_server 8080 2> ./logs/server-corruption.log
+./build/udp_server 8080 25 2> /dev/null | tee ./logs/scenarios/server-corruption.log
 ```
 
 client:
 
 ```
-./build/udp_client 127.0.0.1 8081 2> ./logs/client-corruption.log
+./build/udp_client 127.0.0.1 8081 25 2> /dev/null | tee ./logs/scenarios/client-corruption.log
 ```
 
 network:
 
 ```
-./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0 --delay 0.10 --corrupt 0.50 --max-delay-ms 300 --seed 7005
+./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0 --delay 0.10 --corrupt 0.50 --max-delay-ms 300 --seed 7005 | tee ./logs/scenarios/network-corruption.log
 ```
 
+<!--
 ![corruption initial](./screenshots/corrupt-i.png)
+-->
 
 results:
 
@@ -675,61 +682,28 @@ results:
 server:
 
 ```
-./build/udp_server 8080
+./build/udp_server 8080 25 2> /dev/null | tee ./logs/scenarios/server-combined.log
 ```
 
 client:
 
 ```
-./build/udp_client 127.0.0.1 8081
+./build/udp_client 127.0.0.1 8081 25 2> /dev/null | tee ./logs/scenarios/client-combined.log
 ```
 
 network:
 
 ```
-./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.10 --delay 0.50 --corrupt 0.05 --max-delay-ms 500 --seed 7005
+./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.10 --delay 0.50 --corrupt 0.05 --max-delay-ms 500 --seed 7005 | tee ./logs/scenarios/network-combined.log
 ```
 
+<!--
 ![combined initial](./screenshots/combined-i.png)
+-->
 
 results:
 
 ![combined results](./screenshots/combined.png)
-
-### ULTIMATE
-
-server:
-
-```
-./build/udp_server 8080 25
-```
-
-client:
-
-```
-./build/udp_client 127.0.0.1 8081 25
-```
-
-use a window length of 25 & send all the messages at once
-
-```
-cat ./test/inputs.txt
-```
-
-network:
-
-```
-./build/network --server-port 8080 --server-ip 127.0.0.1 --listen-port 8081 --loss 0.10 --delay 0.50 --corrupt 0.05 --max-delay-ms 500 --seed 7005
-```
-
-with the extreme settings from the combined test
-
-![ultimate initial](./screenshots/ultimate-i.png)
-
-results:
-
-![ultimate results](./screenshots/ultimate.png)
-
 
 
 ## Throughput Comparison
