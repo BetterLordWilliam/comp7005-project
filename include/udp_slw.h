@@ -60,6 +60,7 @@ typedef struct slw_packet {
 typedef struct slw_window {
     slw_packet_t* packets;
     int* slot_filled;
+    time_t* timeout;
     int slots;
     int length;
     int base;
