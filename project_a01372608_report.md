@@ -710,6 +710,11 @@ results:
 
 `./test/thrpt.sh`
 
+```bash
+printf "STOP AND WAIT\n"; for i in {1..5}; do ./test/thrpt.sh -n "$i" -w 1 -r 0; done; \
+printf "WINDOW SIZE 25\n"; for i in {1..5}; do ./test/thrpt.sh -n "$i" -w 25 -r 0; done;
+```
+
 In this experiment we are measuring successful messages for 2 different window lengths, the stop-and-wait (window size of 1) & window size 25 because I like number.
 
 Success messages are defined as a round trip, therefore messages which the client is able to echo back to it's STDOUT.
@@ -731,35 +736,29 @@ SRT = successful round trip.
 
 ### Window Length of 1
 
-```
-for i in {1..5}; do ./test/thrpt.sh -r 0 -n "$i"; done
-```
-
 | Test No. | ID | Successful Messages | Logs | SRT/sec |
 | :- | :- | :- | :- | :- |
-| 1 | 1796064836 | 53 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064836-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064836-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064836-network.log) | 5.3 |
-| 2 | 1796064847 | 52 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064847-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064847-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064847-network.log) | 5.2 |
-| 3 | 1796064857 | 52 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064857-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064857-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064857-network.log) | 5.2 |
-| 4 | 1796064867 | 59 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064867-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064867-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064867-network.log) | 5.9 |
-| 5 | 1796064877 | 48 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064877-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064877-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064877-network.log) | 4.8 |
+| 1 | 1796327820 | 38 | [server-out](./logs/thrpt-testing/1796327820-server-out.log), [client-out](./logs/thrpt-testing/1796327820-client-out.log), [network](./logs/thrpt-testing/1796327820-network.log) | 3.8 |
+| 2 | 1796327830 | 38 | [server-out](./logs/thrpt-testing/1796327830-server-out.log), [client-out](./logs/thrpt-testing/1796327830-client-out.log), [network](./logs/thrpt-testing/1796327830-network.log) | 3.8 |
+| 3 | 1796327840 | 45 | [server-out](./logs/thrpt-testing/1796327840-server-out.log), [client-out](./logs/thrpt-testing/1796327840-client-out.log), [network](./logs/thrpt-testing/1796327840-network.log) | 4.5 |
+| 4 | 1796327850 | 43 | [server-out](./logs/thrpt-testing/1796327850-server-out.log), [client-out](./logs/thrpt-testing/1796327850-client-out.log), [network](./logs/thrpt-testing/1796327850-network.log) | 4.3 |
+| 5 | 1796327860 | 43 | [server-out](./logs/thrpt-testing/1796327860-server-out.log), [client-out](./logs/thrpt-testing/1796327860-client-out.log), [network](./logs/thrpt-testing/1796327860-network.log) | 4.3 |
 
-Average SRT/sec = `26.4 / 5 = 5.26` = **5.26** SRT/sec
+
+Average SRT/sec = `20.7 / 5 = 4.14` = **4.14** SRT/sec
+
 
 ### Window Length of 25
 
-```
-for i in {1..5}; do ./test/thrpt.sh -w 25 -r 0 -n "$i"; done
-```
-
 | Test No. | ID | Successful Messages | Logs | SRT/sec |
 | :- | :- | :- | :- | :- |
-| 1 | 1796064887 | 82 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064887-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064887-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064887-network.log) | 8.2 |
-| 2 | 1796064897 | 92 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064897-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064897-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064897-network.log) | 9.2 |
-| 3 | 1796064907 | 68 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064907-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064907-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064907-network.log) | 6.8 |
-| 4 | 1796064917 | 122 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064917-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064917-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064917-network.log) | 12.2 |
-| 5 | 1796064927 | 76 | [server-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064927-server-out.log), [client-out](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064927-client-out.log), [network](https://github.com/BetterLordWilliam/comp7005-project/blob/main/logs/thrpt-testing/1796064927-network.log) | 7.6 |
+| 1 | 1796327870 | 111 | [server-out](./logs/thrpt-testing/1796327870-server-out.log), [client-out](./logs/thrpt-testing/1796327870-client-out.log), [network](./logs/thrpt-testing/1796327870-network.log) | 11.1 |
+| 2 | 1796327880 | 110 | [server-out](./logs/thrpt-testing/1796327880-server-out.log), [client-out](./logs/thrpt-testing/1796327880-client-out.log), [network](./logs/thrpt-testing/1796327880-network.log) | 11 |
+| 3 | 1796327890 | 92 | [server-out](./logs/thrpt-testing/1796327890-server-out.log), [client-out](./logs/thrpt-testing/1796327890-client-out.log), [network](./logs/thrpt-testing/1796327890-network.log) | 9.2 |
+| 4 | 1796327900 | 104 | [server-out](./logs/thrpt-testing/1796327900-server-out.log), [client-out](./logs/thrpt-testing/1796327900-client-out.log), [network](./logs/thrpt-testing/1796327900-network.log) | 10.4 |
+| 5 | 1796327910 | 100 | [server-out](./logs/thrpt-testing/1796327910-server-out.log), [client-out](./logs/thrpt-testing/1796327910-client-out.log), [network](./logs/thrpt-testing/1796327910-network.log) | 10 |
 
-Average SRT/sec = `44 / 5 = 8.8` = **8.8** SRT/sec
+Average SRT/sec = `51.7 / 5 = 10.34` = **10.34** SRT/sec
 
 ## Reflection and Novelty
 
