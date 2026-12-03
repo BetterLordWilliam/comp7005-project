@@ -35,6 +35,7 @@ Useful Resources
 #define SLW_MAX_SLOTS       (256)
 #define SLW_MAX_WIND_LEN    ((SLW_MAX_SLOTS/2) - 1)
 #define SLW_MIN_TIMEOUT_MS  (50)
+#define SLW_MAX_TIMEOUT_MS  (4000)
 
 typedef enum slw_error_code {
     SLW_OK = 0,
@@ -59,7 +60,8 @@ typedef struct slw_packet {
 
 typedef struct slw_window {
     slw_packet_t* packets;
-    int* slot_filled;
+    int* slot_filled;       /* indicates packet @ matching index present */
+    time_t* senttime;       /* senttime for packet at matching index */
     int slots;
     int length;
     int base;
@@ -83,7 +85,7 @@ typedef struct slw_state {
 
 
 
-int slw_init(slw_state_t* state, int fd, int window_length, int timeoutdur);
+int slw_init(slw_state_t* state, int fd, int window_length, int irtt);
 
 void slw_free(slw_state_t* state);
 
@@ -96,13 +98,6 @@ ssize_t slw_recv(slw_state_t* state, char* buf, size_t bufSize);
 
 int slw_process(slw_state_t* state,
     struct sockaddr* socka, socklen_t* sockalen);
-
-/*
-int slw_retransmit(slw_state_t* state,
-    const struct sockaddr* dest_addr, socklen_t addrlen);
-*/
-
-int slw_window_empty(slw_window_t* wind);
 
 #endif
 
