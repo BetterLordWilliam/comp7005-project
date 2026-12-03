@@ -103,9 +103,13 @@ int slw_loop(slw_state_t* state, struct sockaddr* addr, socklen_t addrlen)
 
         char buffer[BUFFER_SIZE];
 
+        /* now this state is managed directly in `slw_process`
         int poll_result = poll_s(&pfd, 1, (slw_window_empty(&state->sndwind))
             ? -1 
             : state->timeoutdur);
+        */
+
+        int poll_result = poll_s(&pfd, 1, state->timeoutdur);
         if (poll_result == -1) {
             return EXIT_FAILURE;
         }

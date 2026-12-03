@@ -1,0 +1,291 @@
+network.c listening on 127.0.0.1:8081
+forwarding to 127.0.0.1:8080
+loss=0.10 delay=0.50 corrupt=0.05 max-delay=500ms seed=7005
+DELAY             C->S    13 bytes for 272 ms
+FORWARD           C->S    13 bytes -> 127.0.0.1:8080
+DELAY             S->C    13 bytes for 236 ms
+FORWARD           S->C    13 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 82 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S     7 bytes for 367 ms
+DELAY             C->S    14 bytes for 129 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    14 bytes for 85 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 298 ms
+DELAY             C->S    14 bytes for 395 ms
+FORWARD           C->S     7 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 48 ms
+DELAY             C->S    14 bytes for 234 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    14 bytes for 86 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+CORRUPT     C->S    14 bytes, byte=13 bit=2
+DELAY             C->S    14 bytes for 251 ms
+DELAY             S->C    14 bytes for 339 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             C->S    14 bytes for 64 ms
+DELAY             S->C    14 bytes for 477 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    14 bytes
+LOSS-DROP   S->C    14 bytes
+DELAY             C->S    14 bytes for 73 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    14 bytes
+DELAY             S->C    14 bytes for 283 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S     7 bytes for 92 ms
+LOSS-DROP   C->S    14 bytes
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S     7 bytes -> 127.0.0.1:8080
+DELAY             C->S    14 bytes for 441 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+CORRUPT     C->S    14 bytes, byte=8 bit=7
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 127 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S     7 bytes for 415 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    14 bytes for 2 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 269 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 93 ms
+DELAY             C->S    14 bytes for 208 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    14 bytes
+DELAY             S->C    14 bytes for 414 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S     7 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 134 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    14 bytes
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    14 bytes for 416 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    14 bytes for 191 ms
+DELAY             S->C    14 bytes for 307 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 173 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    14 bytes for 268 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             S->C    14 bytes for 71 ms
+LOSS-DROP   S->C    14 bytes
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    14 bytes
+DELAY             S->C    14 bytes for 39 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+LOSS-DROP   C->S    14 bytes
+DELAY             S->C    14 bytes for 365 ms
+DELAY             C->S    14 bytes for 129 ms
+LOSS-DROP   C->S    14 bytes
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    14 bytes
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+LOSS-DROP   C->S    14 bytes
+LOSS-DROP   C->S    14 bytes
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             C->S    14 bytes for 442 ms
+CORRUPT     S->C    14 bytes, byte=9 bit=1
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    14 bytes
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    14 bytes
+DELAY             C->S    14 bytes for 116 ms
+DELAY             S->C    14 bytes for 359 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+DELAY             C->S    14 bytes for 128 ms
+DELAY             S->C    14 bytes for 135 ms
+DELAY             C->S    14 bytes for 161 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 84 ms
+FORWARD           S->C    14 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 429 ms
+FORWARD           C->S    14 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    15 bytes
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 81 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    15 bytes
+DELAY             C->S    15 bytes for 180 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 275 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 50 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 313 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    15 bytes
+DELAY             S->C    15 bytes for 432 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    15 bytes
+DELAY             S->C    15 bytes for 118 ms
+CORRUPT     C->S    15 bytes, byte=1 bit=6
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 344 ms
+DELAY             S->C    15 bytes for 61 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             S->C    15 bytes for 417 ms
+DELAY             C->S    15 bytes for 102 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+CORRUPT     S->C    15 bytes, byte=13 bit=6
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             C->S    15 bytes for 84 ms
+DELAY             S->C    15 bytes for 350 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 319 ms
+DELAY             C->S    15 bytes for 222 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 133 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 253 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 288 ms
+DELAY             C->S    15 bytes for 42 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 217 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             C->S    15 bytes for 146 ms
+DELAY             S->C    15 bytes for 169 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 95 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 460 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             S->C    15 bytes for 322 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 338 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 391 ms
+DELAY             C->S    15 bytes for 300 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+CORRUPT     S->C    15 bytes, byte=1 bit=3
+DELAY             S->C    15 bytes for 97 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+LOSS-DROP   C->S    15 bytes
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             S->C    15 bytes for 4 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 252 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+CORRUPT     S->C    15 bytes, byte=13 bit=0
+DELAY             S->C    15 bytes for 486 ms
+DELAY             C->S    15 bytes for 417 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 67 ms
+LOSS-DROP   C->S    15 bytes
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 243 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+CORRUPT     S->C    15 bytes, byte=12 bit=3
+DELAY             S->C    15 bytes for 360 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 156 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             C->S    15 bytes for 292 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S     7 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+DELAY             C->S    15 bytes for 471 ms
+DELAY             C->S    15 bytes for 105 ms
+DELAY             C->S    15 bytes for 151 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 394 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+LOSS-DROP   S->C    15 bytes
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 376 ms
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
+FORWARD           C->S    15 bytes -> 127.0.0.1:8080
+DELAY             S->C    15 bytes for 173 ms
+DELAY             C->S    15 bytes for 128 ms
+FORWARD           S->C    15 bytes -> 127.0.0.1:36968
