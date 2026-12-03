@@ -18,7 +18,7 @@ This protocol is called the SLW protocol, because it is based off the sliding wi
 
 The SLW protocol uses a network segment of 4096 bytes (this was the given buffer size & I decided to incorporate this as a segment size limitation), in the source the maximum network segment size is defined as `BUFFER_SIZE` in `include/common.h`.
 
-These segments contain the SLW protocol header & some number of user data bytes.
+These segments contain the SLW protocol header & some number of user data bytes (defined by `SLW_MAX_PAYLOAD` in `include/udp_slw.h`).
  
 ```c
 typedef struct slw_packet {
@@ -31,7 +31,7 @@ typedef struct slw_packet {
 } slw_packet_t;
 ```
 
-The header size is 7 bytes. One byte id number gives a 2^8 ID space, if this is the ID space then ACK field must also be 1 byte. Another byte is given for flags, which is how SLW determines the type of packet. SLW only uses 2 bits of this field at present, but in the name of consistency and potential extensibility it's nice to have another 5 bits to put to use. The checksum field is 2 bytes because this is the length of the checksum used by TCP, no need to reinvent the wheel. The length being 2 bytes means that maximum possible number of user bytes is (according to this field) is 2^16 = 65,536, cozily capping the maximum number of bytes to 65,535 which is also the maximum UDP datagram size. Of course the 7 header bytes would need to be subtracted from whatever user amount is supplied still, but this is handled by the protocol primitives to be discussed in the next section.
+The header size is 7 bytes. One byte id number gives a 2^8 ID space, if this is the ID space then ACK field must also be 1 byte. Another byte is given for flags, which is how SLW determines the type of packet. SLW only uses 2 bits of this field at present, but in the name of consistency and potential extensibility it's nice to have another 6 bits to put to use. The checksum field is 2 bytes because this is the length of the checksum used by TCP, no need to reinvent the wheel. The length being 2 bytes means that maximum possible number of user bytes is (according to this field) is 2^16 = 65,536, cozily capping the maximum number of bytes to 65,535 which is also the maximum UDP datagram size. Of course the 7 header bytes would need to be subtracted from whatever user amount is supplied still, but this is handled by the protocol primitives to be discussed in the next section.
 
 When written to the kernel buffer, the bytes are written in the order they are declared in the `slw_packet_t` type.
 
@@ -98,9 +98,8 @@ sequenceDiagram
     p2 ->> p1: ID: 0, ACK: 5, FLAGS: 1, ...
     note right of p1: p1 receives ACK 5, frees slot(s) in send window
 ```
--->
-
 *etc*
+-->
 
 ```c
 typedef struct slw_state {
@@ -228,7 +227,7 @@ The number of sent bytes is stored in the `offset` variable, in the case only pa
 ssize_t slw_recv(slw_state_t* state, char* buf, size_t bufSize);
 ```
 
-The purpose of the `slw_recv` primitive is to read received packets into a users buffer. Perhaps unintuitive, this function does not actually invoke `recv` (`recv_s` wrapper, really), rather it is solely responsible to check the receive window for packets, which to reiterate there will only ever be one of these per invocation due to go-back-N.
+The purpose of the `slw_recv` primitive is to read received packets into a users buffer. Perhaps unintuitive to the name, this function does not actually invoke `recvfrom` (`recvfrom_s` wrapper, really), rather it is solely responsible to check the receive window for packets.
 
 If there are no packets to receive, the method returns `SLW_EWOULDBLOCK`, this is checked by making use of the `slot_filled` array of the receive window, which is a companion "boolean" array of the `packets` array indicating whether at that index a packet has been populated.
 
@@ -252,7 +251,7 @@ curr = slw_advance(curr, rcvwind);
 
 If no bytes were copied, the users buffer was too small for even one packet, so an `SLW_EBUFSIZE` is returned.
 
-Finally, the function iterates from the base index resetting the slot_filled, while also advancing the receive window base index, & returns the `total_copied` number of bytes, so that the caller can know how much actual data sits in the buffer they supplied.
+Finally, the function iterates from the base index resetting the `slot_filled`, while also advancing the receive window base index, & returns the `total_copied` number of bytes, so that the caller can know how much actual data sits in the buffer they supplied.
 
 
 > In brief, the purpose of `slw_recv` is to attempt to consolidate available packets in the SLW protocol's send window & write their data into the user's supplied buffer.
@@ -269,7 +268,7 @@ int slw_process(slw_state_t* state,
 
 This function is meant to be executed by callers according to their event loop involving the underlying UDP socket. The intention is that the process function executes when `poll` returns, either with or without data to process.
 
-The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `send_s` on the packet & restarts the transmission timer (resets `timeout`), this function handles calculating the new timeout time & duration. If the current time is not greater than the send time, then the timeout duration is updated (to a minimum of zero).
+The first thing `slw_process` does is determine if retransmission needs to occur. `slw_process` gets the current time & checks whether the current time is greater than the `timeout` variable, if this is the case the `slw_retransmit` function is invoked, this function iterates over the send window & re-invokes `sendto_s` on the packet & restarts the transmission timer (resets `timeout`), this function handles calculating the new timeout time & duration. If the current time is not greater than the send time, then the timeout duration is updated (to a minimum of zero).
 
 ```c
 if (sndwind->base != sndwind->next) {
@@ -283,11 +282,11 @@ if (sndwind->base != sndwind->next) {
 }
 ```
 
-Next `slw_process` attempts to read a packet from the socket using `recvfrom_s` (which handles the `EINTR` return), it does so in a non-blocking fashion so as to immediately return from `slw_process` if `EWOULDBLOCK` or `EAGAIN` is returned, with `slw_process` returning the `SLW_EWOULDBLOCK` error code. Other errors result in `SLW_ERROR`. Finally, if the number of bytes returned by `recvfrom_s` is less than the size of the SLW header, the packet is dropped.
+Next `slw_process` attempts to read a packet from the socket using `recvfrom_s` (which handles the `EINTR` return), it does so in a non-blocking fashion so as to immediately return from `slw_process` if `EWOULDBLOCK` or `EAGAIN` is returned, with `slw_process` returning the `SLW_EWOULDBLOCK` error code. Other errors result in `SLW_ERROR`. Finally, if the number of bytes returned by `recvfrom_s` is less than the size of the SLW header, the packet is dropped (it cannot possibly be valid).
 
-After the packet as been read from the kernel into the `raw_buf` representation of the network segment, it is parsed into a the `slw_packet_t` type via `slw_read_packet`, which triggers checksum recalculation & compares the re-calculated checksum against the one parsed from the network segment. Packet parsing fails (checksum, or packet size is invalid), the packet is dropped.
+After the packet as been read from the kernel into the `raw_buf`, it is parsed into a the `slw_packet_t` type via `slw_read_packet`, which triggers checksum recalculation & compares the re-calculated checksum against the one parsed from the network segment. If packet parsing fails (checksum, or packet size is invalid), the packet is dropped.
 
-First ACK handling occurs. `slw_process` determines whether the packet is a valid ACK packet by checking the flags field of the packet & calculating if the ACK number of the packet is within the send window (using the serial arithmetic comparison functions `slw_seq_less` & `slw_seq_greater`), if so there are a number of operations to complete for SLW: The current time is now representative of an rtt, so the round trip variance and smoother error values are recalculated to determine a new expected delay value via `slw_update_rtt`; the send window needs to accordingly be updated, to do so the function iterates from the base index to (not including) the ACK, setting the `slot_filled` value to 0 & advancing the base index (at the end of this if the base index does not equal the next index, there are still packets in flight so a new timeout is calculated).
+Then ACK handling occurs. `slw_process` determines whether the packet is a valid ACK packet by checking the flags field of the packet & calculating if the ACK number of the packet is within the send window (using the serial arithmetic comparison functions `slw_seq_less` & `slw_seq_greater`), if so there are a number of operations to complete for SLW: The current time is now representative of an rtt, so the round trip variance (`rttv`) and smoothed (`srtt`) error values are recalculated to determine a new expected delay value via `slw_update_rtt`; the send window needs to accordingly be updated, to do so the function iterates from the base index to (not including) the ACK, setting the `slot_filled` value to 0 & advancing the base index (at the end of this if the base index does not equal the next index, there are still packets in flight so a new timeout is calculated).
 
 ```c
 int ack_not_in_window = (!(pkt.flags & SLW_F_ACK)) || (
@@ -312,7 +311,7 @@ if (ack_in_window) {
 }
 ```
 
-Second there is the handling of the rest of the packet. The packet flags are checked to determine if the packet is a one containing data & if it is the expected next packet (meaning its id matches the next index of the receive window), & if so the packet is written to the next index of the receive window, with the receive window updating its ACK tracker accordingly & the receive windows next index is advanced. If the packet id is not the expected packet ID, then the `slw_transmit_ack` helper is invoked to transmit a pure ACK packet with the current next index of the receive window, with the purpose of informing the peer of the current expected packet, & the out of order packet is dropped.
+Second there is the handling of the rest of the packet. The packet flags are checked to determine if the packet is a one containing data & if it is the expected next packet (meaning its id matches the next index of the receive window), & if so the packet is written to the next index of the receive window, with the receive window updating its ACK tracker accordingly & the receive windows next index is advanced. If the packet id is not the expected packet ID, then the `slw_transmit_ack` helper is invoked to transmit a pure ACK packet with the current next index of the receive window, with the purpose of informing the peer of the current expected packet, & then out of order packet is dropped.
 
 ```c
 if ((pkt.flags & SLW_F_DAT)) {
