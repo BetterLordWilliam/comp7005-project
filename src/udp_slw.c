@@ -603,7 +603,10 @@ int slw_process(slw_state_t* state,
 #ifdef UDP_DEBUG
             LINFO("packet id is invalid");
 #endif
-            slw_transmit_ack(state, rcvwind->next, socka, sockalen);
+            if (slw_window_empty(sndwind))
+                slw_transmit_ack(state, rcvwind->next, socka, sockalen);
+            else
+                rcvwind->ack = rcvwind->next;
             // ACK
         }
         // the packets ID is not valid, drop it
