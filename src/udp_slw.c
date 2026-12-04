@@ -60,7 +60,7 @@ static inline time_t slw_calc_timeout(slw_state_t* state) {
     // return time_ms + state->timeoutdur;
  
     time_t nrttv = (state->rttv != 0)
-        ? (3/4)*(state->rttv) + (1/4)*(state->rtt - state->srtt)
+        ? (3/4)*(state->rttv) + (1/4)*(labs(state->rtt - state->srtt))
         : (state->rtt)/2;
     time_t nsrtt = (state->srtt != 0)
         ? (7/8)*(state->srtt) + (1/8)*(state->rtt)
